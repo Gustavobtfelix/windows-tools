@@ -32,6 +32,8 @@ internal sealed class TrayApp : ApplicationContext
         Reg(CA, Keys.Down, "Ctrl+Alt+↓", () => AdjustOpacity(WindowManager.ActiveWindow(), -KeyStep));
         Reg(CA | MOD_NOREPEAT, Keys.D0, "Ctrl+Alt+0", () => SetOpacity(WindowManager.ActiveWindow(), 100));
         Reg(CA | MOD_NOREPEAT, Keys.NumPad0, "Ctrl+Alt+Num0", () => SetOpacity(WindowManager.ActiveWindow(), 100));
+        Reg(CA | MOD_NOREPEAT, Keys.C, "Ctrl+Alt+C", () => ToggleClickThrough(WindowManager.ActiveWindow()));
+        Reg(CA | MOD_SHIFT | MOD_NOREPEAT, Keys.C, "Ctrl+Alt+Shift+C", DisableAllClickThrough);
 
         _mouse = new MouseHook(() => _settings.DragModifier, (h, dir) => AdjustOpacity(h, dir * WheelStep));
         bool hookOk = _mouse.Install();
@@ -115,6 +117,22 @@ internal sealed class TrayApp : ApplicationContext
         else ShowFailure(h);
     }
 
+    private void ToggleClickThrough(IntPtr h)
+    {
+        if (!WindowManager.IsManageable(h)) return;
+        bool on = !WindowManager.IsClickThrough(h);
+        if (!_wm.SetClickThrough(h, on)) ShowFailure(h);
+        else if (on) _osd.ShowMessage("Clicar através: ativado", h, subtitle: "Ctrl+Alt+Shift+C desativa em todas as janelas");
+        else _osd.ShowMessage("Clicar através: desativado", h);
+    }
+
+    private void DisableAllClickThrough()
+    {
+        int n = _wm.DisableAllClickThrough();
+        _osd.ShowMessage("Clicar através: desativado", WindowManager.ActiveWindow(),
+            subtitle: n == 1 ? "1 janela voltou a receber cliques" : $"{n} janelas voltaram a receber cliques");
+    }
+
     private void ShowFailure(IntPtr h) =>
         _osd.ShowMessage("Esta janela não permite a alteração", h);
 
@@ -147,7 +165,7 @@ internal sealed class TrayApp : ApplicationContext
             ShortcutKeyDisplayString = PauseHotkey,
         });
 
-        var drag =new ToolStripMenuItem("Mover/redimensionar com");
+        var drag = new ToolStripMenuItem("Mover/redimensionar com");
         drag.DropDownItems.Add(DragOption("Alt + arrastar", DragModifier.Alt));
         drag.DropDownItems.Add(DragOption("Win + arrastar", DragModifier.Win));
         drag.DropDownItems.Add(DragOption("Desativado", DragModifier.Disabled));
@@ -166,12 +184,18 @@ internal sealed class TrayApp : ApplicationContext
         if (title.Length > 55) title = title[..54] + "…";
         bool top = WindowManager.IsTopmost(h);
         int opacity = WindowManager.GetOpacity(h);
+        bool through = WindowManager.IsClickThrough(h);
 
-        string label = title + (opacity < 100 ? $"  ({opacity}%)" : "");
+        var tags = new List<string>();
+        if (opacity < 100) tags.Add($"{opacity}%");
+        if (through) tags.Add("clicar através");
+        string label = title + (tags.Count > 0 ? $"  ({string.Join(", ", tags)})" : "");
         var item = new ToolStripMenuItem(label) { Checked = top };
 
         item.DropDownItems.Add(new ToolStripMenuItem("Sempre no topo", null,
             (_, _) => ToggleTopmost(h)) { Checked = top });
+        item.DropDownItems.Add(new ToolStripMenuItem("Clicar através", null,
+            (_, _) => ToggleClickThrough(h)) { Checked = through });
         item.DropDownItems.Add(new ToolStripSeparator());
         for (int p = 100; p >= 20; p -= 10)
         {
@@ -206,6 +230,8 @@ internal sealed class TrayApp : ApplicationContext
             "Ctrl+Alt+↑ / ↓\t\tmais / menos opaca (janela ativa)\n" +
             "Ctrl+Alt+roda do mouse\topacidade da janela sob o cursor\n" +
             "Ctrl+Alt+0\t\topacidade 100%\n" +
+            "Ctrl+Alt+C\t\tclicar através da janela ativa (liga/desliga)\n" +
+            "Ctrl+Alt+Shift+C\tdesliga clicar através em todas as janelas\n" +
             $"{PauseHotkey}\tpausa/retoma todos os atalhos\n\n" +
             dragHelp + "\n\n" +
             "Pelo menu da bandeja (botão direito no ícone) você também pode\n" +

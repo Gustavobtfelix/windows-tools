@@ -15,6 +15,8 @@ gerenciador de janelas do Linux tem:
 | `Ctrl+Alt+↑` / `Ctrl+Alt+↓` | Aumenta/diminui a opacidade da janela ativa (10% por vez) |
 | `Ctrl+Alt` + roda do mouse | Opacidade da janela **sob o cursor** (5% por vez) |
 | `Ctrl+Alt+0` | Volta a opacidade para 100% |
+| `Ctrl+Alt+C` | Liga/desliga **clicar através** na janela ativa |
+| `Ctrl+Alt+Shift+C` | Desliga "clicar através" em **todas** as janelas |
 | `Alt` + arrastar com o botão esquerdo | Move a janela sob o cursor |
 | `Alt` + arrastar com o botão direito | Redimensiona pela borda/canto mais próximo do cursor |
 | `Ctrl+Alt+Shift+T` | **Pausa/retoma** todos os atalhos acima (teclado e mouse) |
@@ -23,6 +25,16 @@ Com os atalhos pausados, as combinações voltam a funcionar normalmente nos out
 programas, e o ícone da bandeja fica cinza. A pausa também pode ser ligada pelo menu da bandeja.
 
 Um aviso rápido aparece sobre a janela mostrando o que mudou.
+
+### Clicar através
+
+Deixa a janela só como visual: ela continua aparecendo, mas os cliques e a roda do
+mouse passam para o que está atrás. Combina com "sempre no topo" e transparência:
+fixe a janela (`Ctrl+Alt+T`), ajuste a opacidade (`Ctrl+Alt+↓`) e ligue `Ctrl+Alt+C`.
+
+Como a janela não recebe mais cliques, para desligar use `Ctrl+Alt+Shift+C`, que
+libera todas de uma vez. Também dá para ativá-la pela barra de tarefas ou pelo
+Alt+Tab e apertar `Ctrl+Alt+C`, ou usar o menu da bandeja.
 
 Clique com o botão direito no ícone da bandeja para:
 
