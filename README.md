@@ -7,6 +7,42 @@ gerenciador de janelas do Linux tem:
 - **Transparência**: deixa qualquer janela translúcida (10% a 100%).
 - **Mover e redimensionar com Alt + arrastar**, clicando em qualquer ponto da janela.
 
+## Como executar
+
+O app não abre janela: ele fica rodando no ícone da bandeja, perto do relógio (se não
+aparecer, clique na setinha **^** da barra de tarefas).
+
+Dê dois cliques em `dist\WindowsTools.exe` ou rode pelo terminal, a partir da pasta do projeto:
+
+```powershell
+.\dist\WindowsTools.exe
+```
+
+O terminal fica livre na hora e o app continua rodando mesmo se você fechar o terminal.
+
+Para rodar direto do código, sem gerar o exe (o terminal fica preso enquanto o app roda):
+
+```powershell
+dotnet run --project src\WindowsTools
+```
+
+### Abrir digitando só `wintools`
+
+Rode uma vez, na pasta do projeto, para criar um comando no seu perfil do PowerShell:
+
+```powershell
+if (-not (Test-Path $PROFILE)) { New-Item -Force $PROFILE | Out-Null }
+Add-Content $PROFILE "function wintools { & '$((Resolve-Path .\dist\WindowsTools.exe).Path)' }"
+```
+
+A partir do próximo terminal aberto, basta digitar `wintools`.
+
+### Fechar
+
+Use **Sair** no menu do ícone da bandeja (botão direito): assim todas as janelas
+alteradas voltam ao normal. Fechar à força pelo terminal (`Stop-Process -Name WindowsTools`)
+ou pelo Gerenciador de Tarefas deixa as janelas como estavam até serem fechadas.
+
 ## Atalhos
 
 | Atalho | Ação |
