@@ -16,7 +16,7 @@ README.md                      documentação para humanos
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `Program.cs` | Entrada: mutex de instância única, `Application.Run(new TrayApp())` |
+| `Program.cs` | Entrada: define o idioma (`Lang.Use`), mutex de instância única, `Application.Run(new TrayApp())` |
 | `TrayApp.cs` | `ApplicationContext` central: registra atalhos, cria hook, monta menu, **todas as ações** (topo, opacidade, clicar através, pausa), decide quando usar o espelho, limpeza ao sair |
 | `WindowManager.cs` | Aplica topo/opacidade/clicar através em janelas de **outros processos** e guarda o estado original de cada uma (`State`) para desfazer. Também: filtro de janelas manipuláveis, lista de janelas do Alt+Tab |
 | `MirrorWindow.cs` | Uma janela espelho (miniatura DWM) + estados "espelho" e "ao vivo" |
@@ -25,7 +25,8 @@ README.md                      documentação para humanos
 | `HotkeyManager.cs` | `RegisterHotKey` numa janela só de mensagens; pausa/retoma atalhos pausáveis |
 | `Osd.cs` | Aviso na tela (form sem borda, sem foco, clicável através) |
 | `OpacityMath.cs` | Contas de opacidade (passo, arredondamento, % ↔ alfa) — testável |
-| `Settings.cs` | Preferências no registro (`DragModifier`, iniciar com o Windows) |
+| `Settings.cs` | Preferências no registro (`DragModifier`, `Language`, iniciar com o Windows) |
+| `Localization/` | Todos os textos da interface: `Texts.cs` (contrato), `Lang.cs` (idiomas e escolha), `Languages/*.cs` (um arquivo por idioma). Veja `localization.md` |
 | `AppIcon.cs` | Desenha o ícone da bandeja em tempo de execução (azul ativo, cinza pausado) |
 | `Native.cs` | **Todas** as declarações P/Invoke e constantes Win32 |
 

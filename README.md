@@ -79,6 +79,7 @@ Clique com o botão direito no ícone da bandeja para:
 - **Restaurar todas as janelas**: desfaz tudo;
 - **Mover/redimensionar com**: `Alt`, `Win` ou desativado. Use `Win` se o Alt+clique
   atrapalhar algum programa (no VS Code, por exemplo, Alt+clique cria múltiplos cursores);
+- **Idioma (Language)**: automático (segue o idioma do Windows) ou escolhido manualmente;
 - **Iniciar com o Windows**.
 
 Ao sair, todas as janelas alteradas voltam ao normal.
@@ -101,6 +102,26 @@ funcionam. A janela original vai para fora da tela enquanto o espelho estiver li
 - `Ctrl+Alt+0` (com clicar através desligado) desliga o espelho de vez.
 - Dá para mover e redimensionar o espelho com Alt + arrastar (com clicar através desligado).
 - Se a janela original for fechada, o espelho some sozinho.
+
+## Idiomas
+
+Disponível em **inglês** e **português (Brasil)**. O app usa o idioma do Windows
+automaticamente (se não houver tradução, usa inglês). Para trocar: botão direito no ícone →
+**Idioma (Language)**.
+
+### Quer traduzir para o seu idioma?
+
+Todos os textos do app ficam em [`src/WindowsTools/Localization/`](src/WindowsTools/Localization/):
+
+1. Copie `Languages/English.cs` para um arquivo novo, por exemplo `Languages/Spanish.cs`,
+   renomeie a classe (`Spanish`) e traduza os textos entre aspas.
+2. Registre o idioma em `Lang.cs`, na lista `All`:
+   `new("es", "Español", Spanish.Texts),`
+3. Rode `dotnet test`. Se faltar algum texto, o projeto nem compila, e os testes confirmam
+   que nenhum ficou vazio.
+
+Atalhos como `Ctrl+Alt+T` não são traduzidos. Mais detalhes em
+[docs/localization.md](docs/localization.md).
 
 ## Como compilar
 

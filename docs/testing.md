@@ -13,7 +13,7 @@ Abrem janelas de teste por alguns segundos na tela do usuário.
 
 | Tipo | Onde | Exemplo |
 | --- | --- | --- |
-| Unidade | `OpacityMathTests` | contas puras, sem janelas |
+| Unidade | `OpacityMathTests`, `LocalizationTests` | contas puras; todo idioma tem todos os textos e a escolha automática de idioma |
 | Integração (`[Trait("Category", "Desktop")]`) | `WindowManagerTests`, `MirrorTests` | abre uma janela real e confere o efeito no Windows |
 
 ## Infraestrutura

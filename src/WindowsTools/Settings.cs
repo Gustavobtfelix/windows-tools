@@ -13,12 +13,17 @@ internal sealed class Settings
 
     public DragModifier DragModifier { get; set; } = DragModifier.Alt;
 
+    /// <summary>Language code chosen in the menu (e.g. "pt-BR"); null = follow the Windows language.</summary>
+    public string? Language { get; set; }
+
     public static Settings Load()
     {
         var s = new Settings();
         using var key = Registry.CurrentUser.OpenSubKey(KeyPath);
         if (key?.GetValue(nameof(DragModifier)) is string v && Enum.TryParse(v, out DragModifier m))
             s.DragModifier = m;
+        if (key?.GetValue(nameof(Language)) is string lang && lang.Length > 0)
+            s.Language = lang;
         return s;
     }
 
@@ -26,6 +31,8 @@ internal sealed class Settings
     {
         using var key = Registry.CurrentUser.CreateSubKey(KeyPath);
         key.SetValue(nameof(DragModifier), DragModifier.ToString());
+        if (Language != null) key.SetValue(nameof(Language), Language);
+        else key.DeleteValue(nameof(Language), throwOnMissingValue: false);
     }
 
     /// <summary>Iniciar junto com o Windows (chave Run do usuário).</summary>

@@ -12,6 +12,7 @@ com Alt + arrastar e o "modo espelho" para apps que recusam transparência.
 | [docs/architecture.md](docs/architecture.md) | Antes de mudar código: arquivos, responsabilidades, fluxos |
 | [docs/win32-notes.md](docs/win32-notes.md) | Antes de mexer em P/Invoke, estilos de janela, hooks, DWM |
 | [docs/testing.md](docs/testing.md) | Antes de escrever ou rodar testes |
+| [docs/localization.md](docs/localization.md) | Antes de criar ou mudar qualquer texto que o usuário vê |
 | [docs/development.md](docs/development.md) | Build, publicação, app em execução, ambiente |
 
 `README.md` é para **humanos** (usuários). `docs/` é para **a IA** entender o projeto.
@@ -21,7 +22,7 @@ com Alt + arrastar e o "modo espelho" para apps que recusam transparência.
 ### Documentação: sempre atualizar junto com o código
 - Toda mudança de comportamento, atalho, arquivo ou decisão atualiza `docs/` no mesmo trabalho.
 - Mudou algo que o usuário vê (atalho, menu, aviso, limitação)? Atualize também o `README.md`
-  e o texto de ajuda em `TrayApp.ShowHelp()`.
+  e o texto de ajuda em `TrayApp.ShowHelp()` (textos em `Localization/`, em todos os idiomas).
 - Aprendeu algo não óbvio sobre o Win32/Windows (um "pega", um comportamento estranho)?
   Registre em `docs/win32-notes.md`.
 
@@ -61,7 +62,10 @@ com Alt + arrastar e o "modo espelho" para apps que recusam transparência.
   - **Código em inglês**: identificadores, comentários, XML docs (`/// <summary>`), nomes de
     testes e mensagens de exceção/log.
   - **Documentação em português (Brasil)**: `README.md`, `docs/`, `CLAUDE.md`.
-  - **Textos que o usuário vê no app** (menu, avisos na tela, ajuda, balões) em português (Brasil).
+  - **Textos que o usuário vê no app** (menu, avisos na tela, ajuda, balões): app multilíngue.
+    **Nunca** escreva esses textos direto no código. Eles ficam em `Localization/`: adicione a
+    propriedade em `Texts.cs` e preencha em **todos** os idiomas de `Localization/Languages/`
+    (veja `docs/localization.md`).
 - Toda chamada Win32 fica em `Native.cs`.
 - O hook de mouse precisa ser rápido (o Windows remove hooks lentos): nada de UI dentro
   do callback; poste para a thread de UI (`SynchronizationContext.Post`).

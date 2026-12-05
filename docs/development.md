@@ -35,6 +35,7 @@ O usuário costuma deixar `dist\WindowsTools.exe` aberto.
 2. Implementar (P/Invoke novo vai em `Native.cs`).
 3. Teste novo/ajustado; `dotnet build` (0 avisos) e `dotnet test` verdes.
 4. Atualizar `docs/` (IA) e, se o usuário for afetado, `README.md` + `TrayApp.ShowHelp()`.
+   Texto novo na interface → `Localization/` em todos os idiomas (`docs/localization.md`).
 5. Publicar só se o usuário quiser testar: checar se o app está aberto antes.
 6. Commit/push só quando o usuário pedir (veja regras de Git no `CLAUDE.md`).
 

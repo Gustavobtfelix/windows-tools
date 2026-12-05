@@ -7,7 +7,7 @@ comuns no Linux e ausentes no Windows. Não tem janela principal: roda em segund
 ícone na bandeja, atalhos globais e um hook de mouse.
 
 Usuário principal: o dono do repositório (brasileiro, desenvolvedor, usa VS Code e
-Streamer.bot). Interface toda em português.
+Streamer.bot). Interface multilíngue (inglês e português; outros idiomas podem ser adicionados).
 
 ## Recursos e atalhos
 
@@ -30,8 +30,12 @@ Streamer.bot). Interface toda em português.
 
 ### Menu da bandeja
 Janelas abertas (por janela: sempre no topo, clicar através, opacidade 100–20%), Restaurar
-todas as janelas, Pausar atalhos, Mover/redimensionar com (Alt/Win/Desativado), Iniciar com o
-Windows, Atalhos... (ajuda), Sair.
+todas as janelas, Pausar atalhos, Mover/redimensionar com (Alt/Win/Desativado), Idioma
+(Automático/English/Português), Iniciar com o Windows, Atalhos... (ajuda), Sair.
+
+### Idiomas
+Inglês e português (Brasil). Automático pelo idioma do Windows (sem tradução → inglês) ou
+escolhido no menu. Detalhes em `localization.md`.
 
 ### Aviso na tela (OSD)
 Cada ação mostra um aviso rápido centralizado sobre a janela alvo (não rouba foco, não recebe
@@ -58,7 +62,7 @@ atualizando no espelho com a original fora da tela.
   Fechar à força deixa as janelas alteradas (limitação conhecida, documentada no README).
 - **Não mexe em janelas de administrador** (UIPI bloqueia); o aviso informa a falha.
 - **Uma instância só** (mutex `Local\WindowsTools.SingleInstance`).
-- **Configurações** no registro do usuário: `HKCU\Software\WindowsTools` (`DragModifier`) e
+- **Configurações** no registro do usuário: `HKCU\Software\WindowsTools` (`DragModifier`, `Language`) e
   `HKCU\...\CurrentVersion\Run\WindowsTools` (iniciar com o Windows).
 - A pausa dos atalhos não é salva: o app sempre abre com os atalhos ativos.
 - Distribuição: `dist\WindowsTools.exe` (arquivo único, ~200 KB, requer .NET 10 Desktop Runtime);
