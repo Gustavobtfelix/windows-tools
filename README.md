@@ -1,0 +1,57 @@
+# Windows Tools
+
+Pequeno app de bandeja que traz para o Windows recursos de janela que todo
+gerenciador de janelas do Linux tem:
+
+- **Sempre no topo**: fixa qualquer janela acima das outras.
+- **Transparência**: deixa qualquer janela translúcida (10% a 100%).
+- **Mover e redimensionar com Alt + arrastar**, clicando em qualquer ponto da janela.
+
+## Atalhos
+
+| Atalho | Ação |
+| --- | --- |
+| `Ctrl+Alt+T` | Liga/desliga "sempre no topo" na janela ativa |
+| `Ctrl+Alt+↑` / `Ctrl+Alt+↓` | Aumenta/diminui a opacidade da janela ativa (10% por vez) |
+| `Ctrl+Alt` + roda do mouse | Opacidade da janela **sob o cursor** (5% por vez) |
+| `Ctrl+Alt+0` | Volta a opacidade para 100% |
+| `Alt` + arrastar com o botão esquerdo | Move a janela sob o cursor |
+| `Alt` + arrastar com o botão direito | Redimensiona pela borda/canto mais próximo do cursor |
+| `Ctrl+Alt+Shift+T` | **Pausa/retoma** todos os atalhos acima (teclado e mouse) |
+
+Com os atalhos pausados, as combinações voltam a funcionar normalmente nos outros
+programas, e o ícone da bandeja fica cinza. A pausa também pode ser ligada pelo menu da bandeja.
+
+Um aviso rápido aparece sobre a janela mostrando o que mudou.
+
+Clique com o botão direito no ícone da bandeja para:
+
+- **Janelas abertas**: fixar no topo ou escolher a opacidade de qualquer janela, só com o mouse
+  (as fixadas aparecem marcadas, e as translúcidas mostram a porcentagem);
+- **Restaurar todas as janelas**: desfaz tudo;
+- **Mover/redimensionar com**: `Alt`, `Win` ou desativado. Use `Win` se o Alt+clique
+  atrapalhar algum programa (no VS Code, por exemplo, Alt+clique cria múltiplos cursores);
+- **Iniciar com o Windows**.
+
+Ao sair, todas as janelas alteradas voltam ao normal.
+
+## Como compilar
+
+Requer o [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```powershell
+.\build.ps1                 # dist\WindowsTools.exe (precisa do .NET 10 Desktop Runtime)
+.\build.ps1 -SelfContained  # exe independente, roda em qualquer Windows x64
+```
+
+Ou, para desenvolver: `dotnet run --project src\WindowsTools`.
+
+## Limitações
+
+- Janelas de programas abertos **como administrador** não podem ser alteradas por um
+  programa comum (regra de segurança do Windows). Para controlá-las, execute o
+  Windows Tools como administrador.
+- Algumas janelas desenham a própria transparência (alguns apps Electron e janelas
+  sem borda). Nelas a opacidade não pode ser alterada, e o aviso informa isso.
+- Se o app for encerrado à força (pelo Gerenciador de Tarefas), as janelas ficam
+  como estavam até serem fechadas.
