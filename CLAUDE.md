@@ -23,6 +23,7 @@ com Alt + arrastar e o "modo espelho" para apps que recusam transparência.
 - Toda mudança de comportamento, atalho, arquivo ou decisão atualiza `docs/` no mesmo trabalho.
 - Mudou algo que o usuário vê (atalho, menu, aviso, limitação)? Atualize também o `README.md`
   e o texto de ajuda em `TrayApp.ShowHelp()` (textos em `Localization/`, em todos os idiomas).
+  Se aparecer nos GIFs do README, regrave-os (`tools\record-demos.ps1`, veja `docs/development.md`).
 - Aprendeu algo não óbvio sobre o Win32/Windows (um "pega", um comportamento estranho)?
   Registre em `docs/win32-notes.md`.
 

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Records the README demo GIFs. Run tools\record-demos.ps1 instead of this directly.
+    Uses the app's own classes (WindowManager, MirrorManager, Osd) on TestTarget windows.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <NoWarn>$(NoWarn);SYSLIB1054</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WindowsTools\WindowsTools.csproj" />
+    <ProjectReference Include="..\..\tests\TestTarget\TestTarget.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="CopyTestTarget" AfterTargets="Build">
+    <ItemGroup>
+      <TestTargetFiles Include="..\..\tests\TestTarget\bin\$(Configuration)\net10.0-windows\TestTarget.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TestTargetFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

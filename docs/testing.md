@@ -19,7 +19,9 @@ Abrem janelas de teste por alguns segundos na tela do usuário.
 ## Infraestrutura
 
 - **`tests/TestTarget`**: exe separado que abre uma janela com título único.
-  `TestTarget.exe <título> winforms|wpf <x> <y> <largura> <altura>`.
+  `TestTarget.exe <título> winforms|wpf <x> <y> <largura> <altura> [corpo] [light|dark]`
+  (`corpo` usa `|` como quebra de linha). A janela nunca rouba o foco ao abrir.
+  Também é usada pelo gravador de demos (`tools/DemoRecorder`).
   Precisa ser outro processo porque `WindowManager.IsManageable` ignora janelas do próprio processo.
   O modo `wpf` reproduz apps que recusam `WS_EX_LAYERED` (como o Streamer.bot).
   O csproj dos testes compila e copia o `TestTarget.exe` para a pasta de saída.

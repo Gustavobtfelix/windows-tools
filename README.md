@@ -5,7 +5,37 @@ gerenciador de janelas do Linux tem:
 
 - **Sempre no topo**: fixa qualquer janela acima das outras.
 - **Transparência**: deixa qualquer janela translúcida (10% a 100%).
+- **Clicar através**: a janela fica só como visual e os cliques vão para o que está atrás.
 - **Mover e redimensionar com Alt + arrastar**, clicando em qualquer ponto da janela.
+
+## Veja como funciona
+
+### Sempre no topo: `Ctrl+Alt+T`
+
+Clique na janela e aperte `Ctrl+Alt+T`. Ela fica acima das outras, mesmo quando você clica em outra janela.
+
+![Sempre no topo](assets/demos/sempre-no-topo.gif)
+
+### Transparência: `Ctrl+Alt+↑` / `↓` ou `Ctrl+Alt` + roda do mouse
+
+`Ctrl+Alt+↓` deixa a janela ativa mais transparente. Com `Ctrl+Alt` + roda do mouse, você
+ajusta a janela que está embaixo do cursor. `Ctrl+Alt+0` volta ao normal.
+
+![Transparência](assets/demos/transparencia.gif)
+
+### Clicar através: `Ctrl+Alt+C`
+
+A janela continua visível, mas o clique vai para o que está atrás dela. Ótimo para um chat
+ou um vídeo por cima do que você está fazendo. `Ctrl+Alt+Shift+C` desliga em todas as janelas.
+
+![Clicar através](assets/demos/clicar-atraves.gif)
+
+### Mover e redimensionar: `Alt` + arrastar
+
+Segure `Alt` e arraste com o botão **esquerdo** de qualquer ponto da janela para movê-la.
+Com o botão **direito**, você redimensiona pelo canto mais próximo do cursor.
+
+![Alt + arrastar](assets/demos/arrastar.gif)
 
 ## Como executar
 
@@ -91,6 +121,8 @@ Alguns apps bloqueiam transparência e clicar através, como apps feitos em WPF
 sozinho: ele mostra uma cópia ao vivo da janela (a mesma tecnologia das miniaturas da
 barra de tarefas) numa janela própria, onde opacidade, sempre no topo e clicar através
 funcionam. A janela original vai para fora da tela enquanto o espelho estiver ligado.
+
+![Modo espelho](assets/demos/modo-espelho.gif)
 
 - O app sempre tenta a transparência normal primeiro; o espelho só entra se ela falhar.
 - Os atalhos são os mesmos; o aviso na tela mostra "modo espelho".

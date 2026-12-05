@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WindowsTools.Tests" />
+    <InternalsVisibleTo Include="DemoRecorder" />
   </ItemGroup>
 
 </Project>

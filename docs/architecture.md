@@ -7,7 +7,10 @@ WindowsTools.slnx
 build.ps1                      publica dist\WindowsTools.exe
 src/WindowsTools/              o app
 tests/WindowsTools.Tests/      testes xUnit (unidade + integração)
-tests/TestTarget/              janela alvo dos testes de integração (WinForms ou WPF)
+tests/TestTarget/              janela alvo dos testes de integração e das demos (WinForms ou WPF)
+tools/DemoRecorder/            grava os GIFs do README (usa as classes do app)
+tools/record-demos.ps1         roda o gravador e converte os quadros em GIF (ffmpeg)
+assets/demos/                  GIFs usados no README
 docs/                          documentação para a IA
 README.md                      documentação para humanos
 ```

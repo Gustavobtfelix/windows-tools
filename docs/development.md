@@ -45,6 +45,27 @@ Scripts de investigação vão para o scratchpad, não para o repositório. Leia
 (estilos, classe, processo, elevação) sem alterar. Se precisar testar uma alteração na janela
 real do usuário, explique antes e reverta no mesmo script.
 
+## GIFs do README
+
+`assets/demos/*.gif`, gravados por `tools/DemoRecorder` (veja o comentário no topo de `Demos.cs`).
+
+```powershell
+.\tools\record-demos.ps1                       # regrava todos (~1 min)
+.\tools\record-demos.ps1 transparencia         # só um
+```
+
+- Requer `ffmpeg` no PATH. Quadros temporários em `%TEMP%\windows-tools-demo-frames`.
+- **Regrave os GIFs afetados** quando mudar algo que aparece neles: textos do aviso na tela,
+  comportamento de um recurso, atalhos.
+- Cada cena roda o código real do app (`WindowManager`, `MirrorManager`, `Osd`) em janelas do
+  `TestTarget`, sobre um fundo próprio (editor de código falso, `Stage.cs`). Cursor e teclas
+  são desenhados nos quadros (sem injetar input). Textos do app em pt-BR (o README é em português).
+- **Privacidade**: antes de cada quadro, o gravador aborta (código de saída 3) se uma janela de
+  outro programa estiver sobre a área gravada; assim nada da tela do usuário vai para o GIF.
+  Se abortar, peça ao usuário para mover/fechar a janela e não usar o PC durante a gravação.
+- Depois de gravar, confira alguns quadros (folha de contato com ffmpeg `tile=3x3`) antes de usar.
+- Cena nova: método em `Demos.cs`, nome em `Demos.Names`, GIF referenciado no `README.md`.
+
 ## Releases
 
 Para distribuir: `.\build.ps1` e anexar `dist\WindowsTools.exe` a um GitHub Release
