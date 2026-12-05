@@ -123,17 +123,14 @@ internal sealed class TrayApp : ApplicationContext
     {
         h = _mirrors.Resolve(h);
         if (!WindowManager.IsManageable(h)) return;
-        int step = Math.Abs(delta);
-        // Arredonda para múltiplos do passo, para não ficar em valores "quebrados".
-        int target = (int)(Math.Round((CurrentOpacity(h) + delta) / (double)step) * step);
-        SetOpacity(h, target);
+        SetOpacity(h, OpacityMath.Step(CurrentOpacity(h), delta));
     }
 
     private void SetOpacity(IntPtr h, int percent)
     {
         h = _mirrors.Resolve(h);
         if (!WindowManager.IsManageable(h)) return;
-        percent = Math.Clamp(percent, WindowManager.MinOpacity, 100);
+        percent = OpacityMath.Clamp(percent);
 
         if (_mirrors.Get(h) is { } mirror)
         {

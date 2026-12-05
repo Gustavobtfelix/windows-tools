@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>WindowsTools.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);SYSLIB1054</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WindowsTools\WindowsTools.csproj" />
+    <!-- Só para compilar e copiar o TestTarget.exe junto dos testes. -->
+    <ProjectReference Include="..\TestTarget\TestTarget.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Copia o TestTarget compilado para a pasta de saída dos testes. -->
+  <Target Name="CopyTestTarget" AfterTargets="Build">
+    <ItemGroup>
+      <TestTargetFiles Include="..\TestTarget\bin\$(Configuration)\net10.0-windows\TestTarget.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TestTargetFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

@@ -15,4 +15,8 @@
     <NoWarn>$(NoWarn);SYSLIB1054</NoWarn>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="WindowsTools.Tests" />
+  </ItemGroup>
+
 </Project>

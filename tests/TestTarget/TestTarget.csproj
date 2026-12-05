@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Janela "alvo" usada pelos testes de integração, num processo separado
+    (o app ignora janelas do próprio processo).
+      TestTarget.exe <título> winforms|wpf <x> <y> <largura> <altura>
+    "wpf" imita apps como o Streamer.bot, que recusam WS_EX_LAYERED.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+</Project>

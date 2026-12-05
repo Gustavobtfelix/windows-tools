@@ -113,6 +113,17 @@ Requer o [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 Ou, para desenvolver: `dotnet run --project src\WindowsTools`.
 
+## Testes
+
+```powershell
+dotnet test                               # todos os testes
+dotnet test --filter "Category!=Desktop"  # só os rápidos, sem abrir janelas
+```
+
+Os testes de integração abrem janelas de teste por alguns segundos e conferem o efeito
+de verdade no Windows (transparência, topo, clicar através, modo espelho). Eles não mexem
+nas suas janelas e podem rodar com o app aberto.
+
 ## Limitações
 
 - Janelas de programas abertos **como administrador** não podem ser alteradas por um

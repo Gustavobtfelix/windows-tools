@@ -116,7 +116,7 @@ internal sealed class MirrorWindow : Form
 
     public void SetOpacity(int percent)
     {
-        OpacityPercent = Math.Clamp(percent, WindowManager.MinOpacity, 100);
+        OpacityPercent = OpacityMath.Clamp(percent);
         UpdateThumbnail();
     }
 
@@ -201,7 +201,7 @@ internal sealed class MirrorWindow : Form
             dwFlags = DWM_TNP_RECTDESTINATION | DWM_TNP_RECTSOURCE | DWM_TNP_OPACITY | DWM_TNP_VISIBLE | DWM_TNP_SOURCECLIENTAREAONLY,
             rcDestination = new RECT { Left = 0, Top = 0, Right = ClientSize.Width, Bottom = ClientSize.Height },
             rcSource = new RECT { Left = _insL, Top = _insT, Right = wr.Width - _insR, Bottom = wr.Height - _insB },
-            opacity = (byte)Math.Round(OpacityPercent * 255 / 100.0),
+            opacity = OpacityMath.ToAlpha(OpacityPercent),
             fVisible = true,
             fSourceClientAreaOnly = false,
         };

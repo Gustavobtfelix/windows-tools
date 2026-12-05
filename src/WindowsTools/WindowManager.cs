@@ -99,14 +99,14 @@ internal sealed class WindowManager
         if ((GetExStyle(hWnd) & WS_EX_LAYERED) == 0) return 100;
         if (!GetLayeredWindowAttributes(hWnd, out _, out byte alpha, out uint flags)) return 100;
         if ((flags & LWA_ALPHA) == 0) return 100;
-        return (int)Math.Round(alpha * 100 / 255.0);
+        return OpacityMath.FromAlpha(alpha);
     }
 
     /// <summary>Define a opacidade em porcentagem. Retorna false se a janela não aceitar.</summary>
     public bool SetOpacity(IntPtr hWnd, int percent)
     {
-        percent = Math.Clamp(percent, MinOpacity, 100);
-        byte alpha = (byte)Math.Round(percent * 255 / 100.0);
+        percent = OpacityMath.Clamp(percent);
+        byte alpha = OpacityMath.ToAlpha(percent);
         var st = GetState(hWnd);
         if (!st.LayerPrepared && percent == 100) return true;
         if (!PrepareLayer(hWnd, st)) return false;
