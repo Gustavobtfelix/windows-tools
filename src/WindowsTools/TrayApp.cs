@@ -11,6 +11,7 @@ internal sealed class TrayApp : ApplicationContext
 
     private readonly Settings _settings = Settings.Load();
     private readonly WindowManager _wm = new();
+    private readonly MirrorManager _mirrors = new();
     private readonly Osd _osd = new();
     private readonly HotkeyManager _hotkeys = new();
     private readonly MouseHook _mouse;
@@ -93,44 +94,128 @@ internal sealed class TrayApp : ApplicationContext
         oldIcon?.Dispose();
     }
 
+    // Todas as ações recebem a janela original: se o alvo for um espelho, Resolve devolve a original.
+    // Quando o app recusa transparência/clicar através, liga-se o modo espelho automaticamente.
+
+    private const string MirrorHint = "modo espelho · Ctrl+Alt+0 volta ao normal";
+
+    private int CurrentOpacity(IntPtr h) => _mirrors.Get(h)?.OpacityPercent ?? WindowManager.GetOpacity(h);
+    private bool CurrentClickThrough(IntPtr h) => _mirrors.Get(h)?.ClickThrough ?? WindowManager.IsClickThrough(h);
+
+    /// <summary>Onde mostrar o aviso: no espelho, se houver (a original está fora da tela).</summary>
+    private IntPtr Visible(IntPtr h) => _mirrors.Get(h)?.Handle ?? h;
+
     private void ToggleTopmost(IntPtr h)
     {
+        h = _mirrors.Resolve(h);
         if (!WindowManager.IsManageable(h)) return;
         bool on = !WindowManager.IsTopmost(h);
-        if (_wm.SetTopmost(h, on))
-            _osd.ShowMessage(on ? "Sempre no topo: ativado" : "Sempre no topo: desativado", h);
-        else
+        if (!_wm.SetTopmost(h, on))
+        {
             ShowFailure(h);
+            return;
+        }
+        _mirrors.Get(h)?.SetTopmost(on);
+        _osd.ShowMessage(on ? "Sempre no topo: ativado" : "Sempre no topo: desativado", Visible(h));
     }
 
     private void AdjustOpacity(IntPtr h, int delta)
     {
+        h = _mirrors.Resolve(h);
         if (!WindowManager.IsManageable(h)) return;
-        if (_wm.AdjustOpacity(h, delta) is int p) _osd.ShowMessage($"Opacidade: {p}%", h, p);
-        else ShowFailure(h);
+        int step = Math.Abs(delta);
+        // Arredonda para múltiplos do passo, para não ficar em valores "quebrados".
+        int target = (int)(Math.Round((CurrentOpacity(h) + delta) / (double)step) * step);
+        SetOpacity(h, target);
     }
 
     private void SetOpacity(IntPtr h, int percent)
     {
+        h = _mirrors.Resolve(h);
         if (!WindowManager.IsManageable(h)) return;
-        if (_wm.SetOpacity(h, percent)) _osd.ShowMessage($"Opacidade: {percent}%", h, percent);
-        else ShowFailure(h);
+        percent = Math.Clamp(percent, WindowManager.MinOpacity, 100);
+
+        if (_mirrors.Get(h) is { } mirror)
+        {
+            mirror.SetOpacity(percent);
+            if (percent == 100 && !mirror.ClickThrough)
+            {
+                _mirrors.Remove(h);
+                _osd.ShowMessage("Opacidade: 100%", h, 100, "modo espelho desligado");
+            }
+            else _osd.ShowMessage($"Opacidade: {percent}%", mirror.Handle, percent, MirrorHint);
+            return;
+        }
+
+        if (_wm.SetOpacity(h, percent))
+        {
+            _osd.ShowMessage($"Opacidade: {percent}%", h, percent);
+            return;
+        }
+
+        // O app recusou: força com o modo espelho.
+        if (_mirrors.Create(h, percent, clickThrough: false) is { } created)
+            _osd.ShowMessage($"Opacidade: {percent}%", created.Handle, percent, MirrorHint);
+        else
+            ShowFailure(h);
     }
 
     private void ToggleClickThrough(IntPtr h)
     {
+        h = _mirrors.Resolve(h);
         if (!WindowManager.IsManageable(h)) return;
+
+        if (_mirrors.Get(h) is { } mirror)
+        {
+            bool turnOn = !mirror.ClickThrough;
+            mirror.SetClickThrough(turnOn);
+            if (!turnOn && mirror.OpacityPercent == 100)
+            {
+                _mirrors.Remove(h);
+                _osd.ShowMessage("Clicar através: desativado", h, subtitle: "modo espelho desligado");
+            }
+            else ShowClickThroughMessage(mirror.Handle, turnOn, mirrored: true);
+            return;
+        }
+
         bool on = !WindowManager.IsClickThrough(h);
-        if (!_wm.SetClickThrough(h, on)) ShowFailure(h);
-        else if (on) _osd.ShowMessage("Clicar através: ativado", h, subtitle: "Ctrl+Alt+Shift+C desativa em todas as janelas");
-        else _osd.ShowMessage("Clicar através: desativado", h);
+        if (_wm.SetClickThrough(h, on))
+        {
+            ShowClickThroughMessage(h, on, mirrored: false);
+            return;
+        }
+
+        // O app recusou: força com o modo espelho.
+        if (on && _mirrors.Create(h, 100, clickThrough: true) is { } created)
+            ShowClickThroughMessage(created.Handle, true, mirrored: true);
+        else
+            ShowFailure(h);
+    }
+
+    private void ShowClickThroughMessage(IntPtr target, bool on, bool mirrored)
+    {
+        string? sub = on ? "Ctrl+Alt+Shift+C desativa em todas as janelas" : null;
+        if (mirrored) sub = on ? "modo espelho · Ctrl+Alt+Shift+C desativa" : MirrorHint;
+        _osd.ShowMessage(on ? "Clicar através: ativado" : "Clicar através: desativado", target, subtitle: sub);
     }
 
     private void DisableAllClickThrough()
     {
         int n = _wm.DisableAllClickThrough();
+        foreach (var mirror in _mirrors.All.Where(m => m.ClickThrough))
+        {
+            mirror.SetClickThrough(false);
+            if (mirror.OpacityPercent == 100) _mirrors.Remove(mirror.Source);
+            n++;
+        }
         _osd.ShowMessage("Clicar através: desativado", WindowManager.ActiveWindow(),
             subtitle: n == 1 ? "1 janela voltou a receber cliques" : $"{n} janelas voltaram a receber cliques");
+    }
+
+    private void RestoreAll()
+    {
+        _mirrors.RemoveAll();
+        _wm.RestoreAll();
     }
 
     private void ShowFailure(IntPtr h) =>
@@ -153,9 +238,9 @@ internal sealed class TrayApp : ApplicationContext
             windows.DropDownItems.Add(new ToolStripMenuItem("(nenhuma)") { Enabled = false });
         menu.Items.Add(windows);
 
-        int modified = _wm.ModifiedCount();
+        int modified = _wm.ModifiedCount() + _mirrors.Count;
         menu.Items.Add(new ToolStripMenuItem($"Restaurar todas as janelas ({modified})", null,
-            (_, _) => _wm.RestoreAll()) { Enabled = modified > 0 });
+            (_, _) => RestoreAll()) { Enabled = modified > 0 });
 
         menu.Items.Add(new ToolStripSeparator());
 
@@ -183,12 +268,13 @@ internal sealed class TrayApp : ApplicationContext
         string title = GetWindowText(h);
         if (title.Length > 55) title = title[..54] + "…";
         bool top = WindowManager.IsTopmost(h);
-        int opacity = WindowManager.GetOpacity(h);
-        bool through = WindowManager.IsClickThrough(h);
+        int opacity = CurrentOpacity(h);
+        bool through = CurrentClickThrough(h);
 
         var tags = new List<string>();
         if (opacity < 100) tags.Add($"{opacity}%");
         if (through) tags.Add("clicar através");
+        if (_mirrors.Get(h) != null) tags.Add("espelho");
         string label = title + (tags.Count > 0 ? $"  ({string.Join(", ", tags)})" : "");
         var item = new ToolStripMenuItem(label) { Checked = top };
 
@@ -242,7 +328,7 @@ internal sealed class TrayApp : ApplicationContext
 
     protected override void ExitThreadCore()
     {
-        _wm.RestoreAll();
+        RestoreAll();
         _mouse.Dispose();
         _hotkeys.Dispose();
         _tray.Visible = false;

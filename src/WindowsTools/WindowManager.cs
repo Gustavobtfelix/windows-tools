@@ -33,14 +33,19 @@ internal sealed class WindowManager
     };
 
     private static readonly uint OwnPid = (uint)Environment.ProcessId;
+    private static readonly HashSet<IntPtr> OwnAllowed = new();
     private readonly Dictionary<IntPtr, State> _states = new();
+
+    /// <summary>Permite manipular uma janela do próprio app (os espelhos).</summary>
+    public static void AllowOwnWindow(IntPtr hWnd) => OwnAllowed.Add(hWnd);
+    public static void DisallowOwnWindow(IntPtr hWnd) => OwnAllowed.Remove(hWnd);
 
     /// <summary>Janela que pode ser manipulada (não é desktop, barra de tarefas nem o próprio app).</summary>
     public static bool IsManageable(IntPtr hWnd)
     {
         if (hWnd == IntPtr.Zero || !IsWindow(hWnd) || !IsWindowVisible(hWnd)) return false;
         GetWindowThreadProcessId(hWnd, out uint pid);
-        if (pid == OwnPid) return false;
+        if (pid == OwnPid) return OwnAllowed.Contains(hWnd);
         return !ShellClasses.Contains(GetClassName(hWnd));
     }
 
@@ -181,17 +186,6 @@ internal sealed class WindowManager
             SetLayeredWindowAttributes(hWnd, st.OrigKey, st.OrigAlpha, st.OrigFlags);
         }
         st.LayerPrepared = false;
-    }
-
-    /// <summary>Soma <paramref name="delta"/> pontos percentuais à opacidade. Retorna o novo valor ou null.</summary>
-    public int? AdjustOpacity(IntPtr hWnd, int delta)
-    {
-        int current = GetOpacity(hWnd);
-        int step = Math.Abs(delta);
-        // Arredonda para múltiplos do passo, para não ficar em valores "quebrados".
-        int target = (int)(Math.Round((current + delta) / (double)step) * step);
-        target = Math.Clamp(target, MinOpacity, 100);
-        return SetOpacity(hWnd, target) ? target : null;
     }
 
     /// <summary>Desfaz topo e transparência de uma janela.</summary>

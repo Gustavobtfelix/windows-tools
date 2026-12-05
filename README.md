@@ -83,6 +83,21 @@ Clique com o botão direito no ícone da bandeja para:
 
 Ao sair, todas as janelas alteradas voltam ao normal.
 
+### Modo espelho (apps que recusam transparência)
+
+Alguns apps bloqueiam transparência e clicar através, como apps feitos em WPF
+(o Streamer.bot, por exemplo). Nesses casos o Windows Tools liga o **modo espelho**
+sozinho: ele mostra uma cópia ao vivo da janela (a mesma tecnologia das miniaturas da
+barra de tarefas) numa janela própria, onde opacidade, sempre no topo e clicar através
+funcionam. A janela original vai para fora da tela enquanto o espelho estiver ligado.
+
+- Os atalhos são os mesmos; o aviso na tela mostra "modo espelho".
+- O espelho é só visual: para digitar ou clicar no app, volte ao normal com `Ctrl+Alt+0`
+  (e desligue o clicar através, se estiver ligado). A janela original volta exatamente
+  para onde o espelho estava.
+- Dá para mover e redimensionar o espelho com Alt + arrastar (com clicar através desligado).
+- Se a janela original for fechada ou voltar para a tela, o espelho some sozinho.
+
 ## Como compilar
 
 Requer o [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -99,7 +114,7 @@ Ou, para desenvolver: `dotnet run --project src\WindowsTools`.
 - Janelas de programas abertos **como administrador** não podem ser alteradas por um
   programa comum (regra de segurança do Windows). Para controlá-las, execute o
   Windows Tools como administrador.
-- Algumas janelas desenham a própria transparência (alguns apps Electron e janelas
-  sem borda). Nelas a opacidade não pode ser alterada, e o aviso informa isso.
+- Janelas que recusam transparência usam o modo espelho (veja acima), que não permite
+  interagir com o app enquanto estiver ligado.
 - Se o app for encerrado à força (pelo Gerenciador de Tarefas), as janelas ficam
   como estavam até serem fechadas.
