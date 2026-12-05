@@ -91,12 +91,16 @@ sozinho: ele mostra uma cópia ao vivo da janela (a mesma tecnologia das miniatu
 barra de tarefas) numa janela própria, onde opacidade, sempre no topo e clicar através
 funcionam. A janela original vai para fora da tela enquanto o espelho estiver ligado.
 
+- O app sempre tenta a transparência normal primeiro; o espelho só entra se ela falhar.
 - Os atalhos são os mesmos; o aviso na tela mostra "modo espelho".
-- O espelho é só visual: para digitar ou clicar no app, volte ao normal com `Ctrl+Alt+0`
-  (e desligue o clicar através, se estiver ligado). A janela original volta exatamente
-  para onde o espelho estava.
+- **Para usar o app**, clique no espelho (ou vá até ele com Alt+Tab ou pela barra de
+  tarefas): a janela real volta para o mesmo lugar, opaca, e funciona normalmente
+  (arrastar, digitar, clicar). Ao clicar em outra janela, o espelho volta com a opacidade escolhida.
+- Usar um atalho de opacidade ou clicar através com a janela real na tela traz o espelho de volta na hora.
+- Com clicar através ligado o espelho não recebe cliques: use Alt+Tab ou a barra de tarefas.
+- `Ctrl+Alt+0` (com clicar através desligado) desliga o espelho de vez.
 - Dá para mover e redimensionar o espelho com Alt + arrastar (com clicar através desligado).
-- Se a janela original for fechada ou voltar para a tela, o espelho some sozinho.
+- Se a janela original for fechada, o espelho some sozinho.
 
 ## Como compilar
 

@@ -103,7 +103,7 @@ internal sealed class TrayApp : ApplicationContext
     private bool CurrentClickThrough(IntPtr h) => _mirrors.Get(h)?.ClickThrough ?? WindowManager.IsClickThrough(h);
 
     /// <summary>Onde mostrar o aviso: no espelho, se houver (a original está fora da tela).</summary>
-    private IntPtr Visible(IntPtr h) => _mirrors.Get(h)?.Handle ?? h;
+    private IntPtr Visible(IntPtr h) => _mirrors.Get(h) is { IsLive: false } m ? m.Handle : h;
 
     private void ToggleTopmost(IntPtr h)
     {
@@ -137,6 +137,7 @@ internal sealed class TrayApp : ApplicationContext
 
         if (_mirrors.Get(h) is { } mirror)
         {
+            mirror.ShowMirror(); // se a janela real estava na tela, volta o espelho para ver o efeito
             mirror.SetOpacity(percent);
             if (percent == 100 && !mirror.ClickThrough)
             {
@@ -167,6 +168,7 @@ internal sealed class TrayApp : ApplicationContext
 
         if (_mirrors.Get(h) is { } mirror)
         {
+            mirror.ShowMirror();
             bool turnOn = !mirror.ClickThrough;
             mirror.SetClickThrough(turnOn);
             if (!turnOn && mirror.OpacityPercent == 100)

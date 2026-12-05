@@ -5,22 +5,30 @@ namespace WindowsTools;
 /// <summary>
 /// "Modo espelho": para apps que recusam transparência (ex.: apps WPF como o Streamer.bot),
 /// mostra uma cópia ao vivo da janela (miniatura do DWM, a mesma da barra de tarefas) numa
-/// janela nossa, onde opacidade, topo e clicar através funcionam. A original vai para fora
-/// da tela enquanto o espelho existir e volta ao lugar dele quando o espelho é desligado.
+/// janela nossa, onde opacidade, topo e clicar através funcionam.
+///
+/// Dois estados:
+///  - espelho: a original fica fora da tela e o espelho aparece no lugar dela;
+///  - "ao vivo": ao clicar no espelho (ou ativar a original por Alt+Tab/barra de tarefas),
+///    a original volta para o lugar do espelho para uso normal. Quando ela perde o foco,
+///    volta a ser espelho.
 /// </summary>
 internal sealed class MirrorWindow : Form
 {
     public IntPtr Source { get; }
     public int OpacityPercent { get; private set; } = 100;
     public bool ClickThrough { get; private set; }
+    /// <summary>A janela original está na tela, sendo usada normalmente.</summary>
+    public bool IsLive { get; private set; }
 
-    /// <summary>A original foi fechada ou voltou para a tela por conta própria.</summary>
+    /// <summary>A original foi fechada.</summary>
     public event Action<MirrorWindow>? SourceLost;
 
-    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 250 };
+    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 100 };
     private IntPtr _thumb;
     private bool _topmost;
     private bool _syncing;
+    private IntPtr _lastForeground;
     // Distância entre o retângulo da janela e a parte visível (bordas invisíveis).
     private int _insL, _insT, _insR, _insB;
 
@@ -92,17 +100,16 @@ internal sealed class MirrorWindow : Form
         mirror.SetClickThrough(clickThrough);
         mirror.SetTopmost(WindowManager.IsTopmost(source));
 
-        // Põe o espelho exatamente onde a original está na pilha de janelas, e tira a original da tela.
-        SetWindowPos(mirror.Handle, source, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        var vs = SystemInformation.VirtualScreen;
-        SetWindowPos(source, IntPtr.Zero, vs.Right + 100, wr.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-        if (!GetWindowRect(source, out var moved) || moved.Left == wr.Left)
+        if (!mirror.HideSource())
         {
             // Não deu para mover (ex.: janela de administrador): espelho não faria sentido.
             mirror.Release(restoreSource: false);
             return null;
         }
 
+        // A original costuma estar em foco agora (o atalho foi usado nela): isso não deve
+        // trazê-la de volta; só uma nova ativação conta.
+        mirror._lastForeground = ForegroundRoot();
         mirror._timer.Start();
         return mirror;
     }
@@ -126,19 +133,37 @@ internal sealed class MirrorWindow : Form
         _topmost = on;
     }
 
+    /// <summary>Traz a janela original de volta, no lugar do espelho, para usar normalmente.</summary>
+    public void ShowLive(bool activate)
+    {
+        if (IsLive) return;
+        PlaceSourceAtMirror();
+        IsLive = true;
+        Hide();
+        if (activate) SetForegroundWindow(Source);
+    }
+
+    /// <summary>Volta a mostrar o espelho no lugar onde a janela original está agora.</summary>
+    public void ShowMirror()
+    {
+        if (!IsLive) return;
+        if (IsIconic(Source)) return; // minimizada: espera ela voltar
+        var vis = GetVisibleBounds(Source);
+        _syncing = true;
+        Bounds = vis.ToRectangle();
+        _syncing = false;
+        Show();
+        SetTopmost(WindowManager.IsTopmost(Source));
+        HideSource();
+        IsLive = false;
+        UpdateThumbnail();
+    }
+
     /// <summary>Desliga o espelho; com <paramref name="restoreSource"/>, devolve a original ao lugar do espelho.</summary>
     public void Release(bool restoreSource)
     {
         _timer.Stop();
-        if (restoreSource && IsWindow(Source))
-        {
-            var b = Bounds;
-            // Coloca a original logo abaixo do espelho: ela assume o mesmo lugar na pilha.
-            SetWindowPos(Source, Handle,
-                b.Left - _insL, b.Top - _insT,
-                b.Width + _insL + _insR, b.Height + _insT + _insB,
-                SWP_NOACTIVATE);
-        }
+        if (restoreSource && !IsLive && IsWindow(Source)) PlaceSourceAtMirror();
         if (_thumb != IntPtr.Zero)
         {
             DwmUnregisterThumbnail(_thumb);
@@ -146,6 +171,26 @@ internal sealed class MirrorWindow : Form
         }
         Close();
         Dispose();
+    }
+
+    /// <summary>Põe a original exatamente onde o espelho está, logo abaixo dele na pilha de janelas.</summary>
+    private void PlaceSourceAtMirror()
+    {
+        var b = Bounds;
+        SetWindowPos(Source, Handle,
+            b.Left - _insL, b.Top - _insT,
+            b.Width + _insL + _insR, b.Height + _insT + _insB,
+            SWP_NOACTIVATE);
+    }
+
+    /// <summary>Põe o espelho no lugar da original na pilha e tira a original da tela.</summary>
+    private bool HideSource()
+    {
+        GetWindowRect(Source, out var wr);
+        SetWindowPos(Handle, Source, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        var vs = SystemInformation.VirtualScreen;
+        SetWindowPos(Source, IntPtr.Zero, vs.Right + 100, wr.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        return GetWindowRect(Source, out var moved) && moved.Left != wr.Left;
     }
 
     private void UpdateThumbnail()
@@ -163,17 +208,30 @@ internal sealed class MirrorWindow : Form
         DwmUpdateThumbnailProperties(_thumb, ref props);
     }
 
+    /// <summary>Clique no espelho: traz a janela real para interagir.</summary>
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        ShowLive(activate: true);
+    }
+
     protected override void OnSizeChanged(EventArgs e)
     {
         base.OnSizeChanged(e);
         // Redimensionado pelo usuário (Alt + botão direito): redimensiona a original junto.
-        if (!_syncing && _thumb != IntPtr.Zero && IsWindow(Source))
+        if (!_syncing && !IsLive && _thumb != IntPtr.Zero && IsWindow(Source))
         {
             SetWindowPos(Source, IntPtr.Zero, 0, 0,
                 Width + _insL + _insR, Height + _insT + _insB,
                 SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
         }
         UpdateThumbnail();
+    }
+
+    private static IntPtr ForegroundRoot()
+    {
+        IntPtr fg = GetForegroundWindow();
+        return fg == IntPtr.Zero ? IntPtr.Zero : GetAncestor(fg, GA_ROOT);
     }
 
     private void Tick()
@@ -184,14 +242,25 @@ internal sealed class MirrorWindow : Form
             return;
         }
 
-        GetWindowRect(Source, out var wr);
-        // A original voltou para a tela (pelo usuário ou pelo Windows): encerra o espelho.
-        if (!IsIconic(Source) && SystemInformation.VirtualScreen.IntersectsWith(wr.ToRectangle()))
+        IntPtr fg = ForegroundRoot();
+        bool justActivated = fg == Source && _lastForeground != Source;
+        _lastForeground = fg;
+
+        if (IsLive)
         {
-            SourceLost?.Invoke(this);
+            // A original perdeu o foco: volta a ser espelho.
+            if (fg != Source) ShowMirror();
             return;
         }
 
+        // A original foi ativada por Alt+Tab ou pela barra de tarefas: traz ela para a tela.
+        if (justActivated)
+        {
+            ShowLive(activate: false);
+            return;
+        }
+
+        GetWindowRect(Source, out var wr);
         // O app mudou o tamanho da própria janela: acompanha.
         var size = new Size(wr.Width - _insL - _insR, wr.Height - _insT - _insB);
         if (!IsIconic(Source) && size.Width > 0 && size.Height > 0 && size != Size
