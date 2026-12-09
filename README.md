@@ -37,12 +37,26 @@ Com o botão **direito**, você redimensiona pelo canto mais próximo do cursor.
 
 ![Alt + arrastar](assets/demos/arrastar.gif)
 
+## Download
+
+Baixe a versão mais recente em **[Releases](https://github.com/Gustavobtfelix/windows-tools/releases/latest)**.
+Não precisa instalar: é um arquivo só.
+
+| Arquivo | Tamanho | Para quem |
+| --- | --- | --- |
+| `WindowsTools.exe` | ~50 MB | **Recomendado.** Roda em qualquer Windows 10/11 64 bits. |
+| `WindowsTools-leve.exe` | ~200 KB | Quem já tem o [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0). |
+
+Na primeira vez, o Windows pode mostrar "O Windows protegeu o computador" (o app não é
+assinado digitalmente). Clique em **Mais informações** → **Executar assim mesmo**.
+
 ## Como executar
 
 O app não abre janela: ele fica rodando no ícone da bandeja, perto do relógio (se não
 aparecer, clique na setinha **^** da barra de tarefas).
 
-Dê dois cliques em `dist\WindowsTools.exe` ou rode pelo terminal, a partir da pasta do projeto:
+Dê dois cliques no exe baixado. Se você compilou o projeto, o exe fica em `dist\WindowsTools.exe`
+e também dá para rodar pelo terminal, a partir da pasta do projeto:
 
 ```powershell
 .\dist\WindowsTools.exe
@@ -162,6 +176,7 @@ Requer o [.NET 10 SDK](https://dotnet.microsoft.com/download).
 ```powershell
 .\build.ps1                 # dist\WindowsTools.exe (precisa do .NET 10 Desktop Runtime)
 .\build.ps1 -SelfContained  # exe independente, roda em qualquer Windows x64
+.\build.ps1 -Release        # os dois exes do Release em dist\release\
 ```
 
 Ou, para desenvolver: `dotnet run --project src\WindowsTools`.
